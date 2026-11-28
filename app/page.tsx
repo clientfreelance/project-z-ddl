@@ -46,6 +46,6 @@ export default function Home() {
       <section id="faq" className="wrap section faq"><p className="eyebrow">FAQ</p><h2>FREQUENTLY ASKED <em>QUESTIONS.</em></h2>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
       <section className="end"><div className="wrap section"><h2>YOUR IDEAS DESERVE <em>TO BE BUILT.</em></h2><p>Take the first step towards understanding professional project development with Diona Digital Labs.</p><a className="button" href="#register">Register Now</a></div></section>
     </main>
-    <footer className="wrap footer"><div><Brand/><p>Professional Mentor-Based Orientation &amp; Project Development Program</p><p>© {new Date().getUTCFullYear()} Diona Digital Labs</p></div><div>{nav.map(([label,href])=><a key={href} href={href}>{label}</a>)}<a href="/admin">Admin dashboard</a></div><div><strong>Contact &amp; social</strong><p>Email and phone pending</p><p>Instagram and LinkedIn links pending</p></div></footer>
+    <footer className="wrap footer"><div><Brand/><p>Professional Mentor-Based Orientation &amp; Project Development Program</p><p>© {new Date().getUTCFullYear()} Diona Digital Labs</p></div><div>{nav.map(([label,href])=><a key={href} href={href}>{label}</a>)}</div><div><strong>Contact &amp; social</strong><p>Email: <a href="mailto:trydiona@gmail.com">trydiona@gmail.com</a></p><p>Phone: <a href="tel:+918248272707">8248272707</a></p><p><a href="https://www.linkedin.com/in/vaishnavi-s-486736229/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p></div></footer>
   </>;
 }
