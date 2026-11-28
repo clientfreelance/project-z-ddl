@@ -1,0 +1,51 @@
+import Registration from "./registration";
+
+const programs = [
+  ["4", "Orientation", "Introduction to industry practices", "Project development guidance", "Practical learning exposure"],
+  ["8", "Extended orientation", "Deeper project development exposure", "Continued professional mentorship", "Portfolio-oriented project work"],
+];
+const benefits = [
+  ["◈", "Industry Mentorship", "Learn from professionals with real-world IT experience."],
+  ["⌘", "Practical Exposure", "Understand how industry-level projects are approached."],
+  ["⚡", "Modern Technologies", "Explore modern development tools and technologies."],
+  ["▱", "Portfolio Development", "Understand how to build meaningful project experience."],
+];
+const faq = [
+  ["Who can participate in this program?", "The program is designed for college students and aspiring developers interested in software development and practical industry exposure."],
+  ["What is the difference between the 4-week and 8-week programs?", "Both introduce industry practices and project development. The 8-week option adds deeper project exposure, continued mentorship and portfolio-oriented project work."],
+  ["Is prior programming knowledge required?", "Pending confirmation from Diona Digital Labs."],
+  ["Will industry professionals provide mentorship?", "Yes. Aro Barath Chandru is the program’s industry mentor."],
+  ["Will participants receive certification?", "UDYAM-registered certification will be provided subject to the program’s confirmed certification terms. The detailed terms are pending confirmation."],
+  ["How do I complete registration?", "Choose a duration, fill in the registration form and submit it. The site displays a confirmation after saving your submission."],
+  ["How will I receive confirmation after registering?", "You’ll see a confirmation on screen. Diona Digital Labs will contact you with further program details using the contact information you provide."],
+];
+const nav = [["Home","#home"],["About Program","#about"],["Mentorship","#mentor"],["Program Structure","#program"],["FAQ","#faq"]];
+function Brand() { return <a href="#home" className="brand"><span className="logo">⬡</span><span>DIONA<span className="brand-sub">DIGITAL LABS</span></span></a>; }
+
+export default function Home() {
+  return <>
+    <header><div className="wrap nav"><Brand/><nav aria-label="Main navigation">{nav.map(([label,href])=><a key={href} href={href}>{label}</a>)}</nav><a className="button small nav-cta" href="#register">Register Now</a><details className="mobile"><summary aria-label="Menu">☰</summary><nav aria-label="Mobile navigation">{nav.map(([label,href])=><a key={href} href={href}>{label}</a>)}<a href="#register">Register Now</a></nav></details></div></header>
+    <main id="home">
+      <section className="hero"><div className="wrap hero-grid">
+        <div>
+          <p className="eyebrow">Organised by Diona Digital Labs</p>
+          <h1>BUILD.<br/>INNOVATE.<br/><span>EXPERIENCE.</span></h1>
+          <h2 className="hero-sub">Professional Mentor-Based Orientation &amp; Project Development Program</h2>
+          <p>Go beyond classroom learning. Get introduced to industry practices, learn from experienced IT professionals, and explore real-world project development.</p>
+          <div className="durations"><a href="#four-weeks"><strong>4 Weeks</strong><span>Orientation &amp; guidance</span></a><a href="#eight-weeks"><strong>8 Weeks</strong><span>Extended mentorship</span></a></div>
+          <div className="actions"><a className="button" href="#register">Register Now</a><a className="button secondary" href="#about">Explore Program</a></div>
+        </div>
+        <div className="hero-art" aria-hidden="true"><div className="orb"/><div className="orbit first"/><div className="orbit second"/><div className="core"><div/><div/><div/></div><span className="code code-one">&lt; / &gt;</span><span className="code code-two">｛ ｝</span><span className="code code-three">✦</span></div>
+      </div></section>
+      <section id="about" className="wrap section"><p className="eyebrow">Why this program</p><h2>YOUR JOURNEY FROM<br/><em>LEARNING TO BUILDING.</em></h2><div className="grid four">{benefits.map(([icon,title,desc])=><article className="card" key={title}><span className="icon" aria-hidden="true">{icon}</span><h3>{title}</h3><p>{desc}</p></article>)}</div></section>
+      <section id="mentor" className="band"><div className="wrap section mentor"><div className="portrait" aria-hidden="true">AB</div><div><p className="eyebrow">Meet your industry mentor</p><h2>ARO BARATH<br/><em>CHANDRU.</em></h2><h3>GenAI Software Developer at Hexaware</h3><p>Aro Barath Chandru is the industry mentor for Diona Digital Labs’ orientation and project development program. Explore how software projects are approached in a professional setting.</p></div></div></section>
+      <section id="program" className="wrap section"><p className="eyebrow">Program structure</p><h2>CHOOSE YOUR <em>LEARNING JOURNEY.</em></h2><div className="grid two">{programs.map(([duration,...items])=><article id={duration==="4"?"four-weeks":"eight-weeks"} key={duration} className="card program"><p className="eyebrow">{duration === "4" ? "Orientation program" : "Extended program"}</p><h3>{duration} Weeks</h3><ul>{items.map(item=><li key={item}>{item}</li>)}</ul><a className="button" href={`?duration=${duration}#register`}>Choose This Program</a></article>)}</div></section>
+      <section className="band"><div className="wrap section"><p className="eyebrow">Registration process</p><h2>HOW REGISTRATION <em>WORKS.</em></h2><div className="grid four steps">{[["Explore the Program","#about"],["Select Your Duration","#program"],["Complete Registration","#register"],["Receive Program Communication","#faq"]].map(([step,href],i)=><a href={href} key={step}><span>0{i+1}</span>{step}</a>)}</div></div></section>
+      <section className="wrap section certificate"><div className="certificate-art" aria-hidden="true"><span>✧</span><i/><i/><b>◈</b></div><div><p className="eyebrow">Certification</p><h2>RECOGNITION FOR<br/><em>YOUR PARTICIPATION.</em></h2><p>UDYAM-registered certification will be provided, subject to the program’s confirmed certification terms.</p></div></section>
+      <section id="register" className="band"><div className="wrap section registration"><div><p className="eyebrow">Registration</p><h2>START <em>BUILDING.</em></h2><p>Choose your program duration and tell us a little about yourself. Diona Digital Labs will use your details to process your registration and contact you about the program.</p></div><Registration/></div></section>
+      <section id="faq" className="wrap section faq"><p className="eyebrow">FAQ</p><h2>FREQUENTLY ASKED <em>QUESTIONS.</em></h2>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
+      <section className="end"><div className="wrap section"><h2>YOUR IDEAS DESERVE <em>TO BE BUILT.</em></h2><p>Take the first step towards understanding professional project development with Diona Digital Labs.</p><a className="button" href="#register">Register Now</a></div></section>
+    </main>
+    <footer className="wrap footer"><div><Brand/><p>Professional Mentor-Based Orientation &amp; Project Development Program</p><p>© {new Date().getUTCFullYear()} Diona Digital Labs</p></div><div>{nav.map(([label,href])=><a key={href} href={href}>{label}</a>)}<a href="/admin">Admin dashboard</a></div><div><strong>Contact &amp; social</strong><p>Email and phone pending</p><p>Instagram and LinkedIn links pending</p></div></footer>
+  </>;
+}
