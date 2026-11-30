@@ -2,7 +2,7 @@ import Registration from "./registration";
 
 const programs = [
   ["4", "Orientation", "Introduction to industry practices", "Project development guidance", "Practical learning exposure"],
-  ["8", "Extended orientation", "Deeper project development exposure", "Continued professional mentorship", "Portfolio-oriented project work"],
+  ["8", "Extended orientation", "Deeper project development exposure", "Continued professional mentorship", "Portfolio-oriented project work", "Optional add-on: Project Pitch Analysis"],
 ];
 const benefits = [
   ["◈", "Industry Mentorship", "Learn from professionals with real-world IT experience."],
@@ -13,6 +13,7 @@ const benefits = [
 const faq = [
   ["Who can participate in this program?", "The program is designed for college students and aspiring developers interested in software development and practical industry exposure."],
   ["What is the difference between the 4-week and 8-week programs?", "Both introduce industry practices and project development. The 8-week option adds deeper project exposure, continued mentorship and portfolio-oriented project work."],
+  ["What is Project Pitch Analysis?", "An add-on for students enrolled in the 8-week program who want to level up their project and pitch it."],
   ["Is prior programming knowledge required?", "Pending confirmation from Diona Digital Labs."],
   ["Will industry professionals provide mentorship?", "Yes. Aro Barath Chandru is the program’s industry mentor."],
   ["Will participants receive certification?", "UDYAM-registered certification will be provided subject to the program’s confirmed certification terms. The detailed terms are pending confirmation."],
@@ -47,6 +48,7 @@ export default function Home() {
       <section id="program" className="wrap section"><p className="eyebrow">Program structure</p><h2>CHOOSE YOUR <em>LEARNING JOURNEY.</em></h2><div className="grid two">{programs.map(([duration,...items])=><article id={duration==="4"?"four-weeks":"eight-weeks"} key={duration} className="card program"><p className="eyebrow">{duration === "4" ? "Orientation program" : "Extended program"}</p><h3>{duration} Weeks</h3><ul>{items.map(item=><li key={item}>{item}</li>)}</ul><a className="button" href={`?duration=${duration}#register`}>Choose This Program</a></article>)}</div></section>
       <section className="band"><div className="wrap section"><p className="eyebrow">Registration process</p><h2>HOW REGISTRATION <em>WORKS.</em></h2><div className="grid four steps">{[["Explore the Program","#about"],["Select Your Duration","#program"],["Complete Registration","#register"],["Receive Program Communication","#faq"]].map(([step,href],i)=><a href={href} key={step}><span>0{i+1}</span>{step}</a>)}</div></div></section>
       <section id="perks" className="wrap section"><p className="eyebrow">Perks</p><h2>WHAT YOU <em>TAKE AWAY.</em></h2><div className="grid three">{perks.map(([icon,title,desc])=><article className="card" key={title}><span className="icon" aria-hidden="true">{icon}</span><h3>{title}</h3><p>{desc}</p></article>)}</div></section>
+      <section id="addon" className="wrap section"><article className="card addon"><p className="eyebrow">Add-on · 8-week program</p><h2>LEVEL UP YOUR PROJECT <em>TO PITCH.</em></h2><h3>Project Pitch Analysis</h3><p>Available as an add-on for students enrolled in the 8-week program who want to take their project to the next level and pitch it.</p><a className="button" href="?duration=8#register">Choose the 8-Week Program</a></article></section>
       <section className="wrap section certificate"><div className="certificate-art" aria-hidden="true"><span>✧</span><i/><i/><b>◈</b></div><div><p className="eyebrow">Certification</p><h2>RECOGNITION FOR<br/><em>YOUR PARTICIPATION.</em></h2><p>UDYAM-registered certification will be provided, subject to the program’s confirmed certification terms.</p></div></section>
       <section id="register" className="band"><div className="wrap section registration"><div><p className="eyebrow">Registration</p><h2>START <em>BUILDING.</em></h2><p>Choose your program duration and tell us a little about yourself. Diona Digital Labs will use your details to process your registration and contact you about the program.</p></div><Registration/></div></section>
       <section id="faq" className="wrap section faq"><p className="eyebrow">FAQ</p><h2>FREQUENTLY ASKED <em>QUESTIONS.</em></h2>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>

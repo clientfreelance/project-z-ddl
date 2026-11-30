@@ -29,3 +29,6 @@ header{position:sticky;top:0;z-index:5;background:#0b0919eb;backdrop-filter:blur
 .footer>div:nth-child(3) a{color:var(--violet);text-decoration:underline;text-underline-offset:3px}
 .three{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:800px){.three{grid-template-columns:1fr}}
+.addon{text-align:center;border-color:#b67aff;background:linear-gradient(135deg,#2a1450,#17102e);box-shadow:0 0 45px #873bff33}
+.addon h3{color:var(--violet);font-size:1.4rem;margin:.25rem 0}
+.addon p{max-width:40rem;margin-inline:auto}
