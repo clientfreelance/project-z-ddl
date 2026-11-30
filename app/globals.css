@@ -66,3 +66,8 @@ h2{text-wrap:balance}.section>h2{max-width:20ch}
 .hero h1 span{padding-bottom:.12em}
 .end .section>h2,.addon h2{max-width:none;margin-inline:auto;text-align:center}
 .logo-img{width:2.7rem;height:2.7rem;object-fit:contain;display:block}
+.success-check{display:block;margin-inline:auto;filter:drop-shadow(0 0 18px #873bff80)}
+.sc-ring{stroke-dasharray:214;stroke-dashoffset:214;animation:scdraw .7s .15s ease-out forwards}
+.sc-tick{stroke-dasharray:60;stroke-dashoffset:60;animation:scdraw .45s .7s ease-out forwards}
+@keyframes scdraw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.sc-ring,.sc-tick{animation:none;stroke-dashoffset:0}}
