@@ -19,7 +19,12 @@ const faq = [
   ["How do I complete registration?", "Choose a duration, fill in the registration form and submit it. The site displays a confirmation after saving your submission."],
   ["How will I receive confirmation after registering?", "You’ll see a confirmation on screen. Diona Digital Labs will contact you with further program details using the contact information you provide."],
 ];
-const nav = [["Home","#home"],["About Program","#about"],["Mentorship","#mentor"],["Program Structure","#program"],["FAQ","#faq"]];
+const nav = [["Home","#home"],["About Program","#about"],["Mentorship","#mentor"],["Program Structure","#program"],["Perks","#perks"],["FAQ","#faq"]];
+const perks = [
+  ["📄","Internship Offer Letter","Receive an official offer letter when you join the program."],
+  ["✅","Internship Completion Letter","Get a completion letter on successfully finishing your internship."],
+  ["🏆","Project Completion Certificate","Earn a certificate recognising the project you complete."],
+];
 function Brand() { return <a href="#home" className="brand"><span className="logo">⬡</span><span>DIONA<span className="brand-sub">DIGITAL LABS</span></span></a>; }
 
 export default function Home() {
@@ -41,6 +46,7 @@ export default function Home() {
       <section id="mentor" className="band"><div className="wrap section mentor"><div className="portrait"><img src="/aro.webp" alt="Aro Barath Chandru, industry mentor" width={280} height={280} loading="lazy"/></div><div><p className="eyebrow">Meet your industry mentor</p><h2>ARO BARATH<br/><em>CHANDRU.</em></h2><h3>GenAI Software Developer at Hexaware</h3><p>Aro Barath Chandru is the industry mentor for Diona Digital Labs’ orientation and project development program. Explore how software projects are approached in a professional setting.</p></div></div></section>
       <section id="program" className="wrap section"><p className="eyebrow">Program structure</p><h2>CHOOSE YOUR <em>LEARNING JOURNEY.</em></h2><div className="grid two">{programs.map(([duration,...items])=><article id={duration==="4"?"four-weeks":"eight-weeks"} key={duration} className="card program"><p className="eyebrow">{duration === "4" ? "Orientation program" : "Extended program"}</p><h3>{duration} Weeks</h3><ul>{items.map(item=><li key={item}>{item}</li>)}</ul><a className="button" href={`?duration=${duration}#register`}>Choose This Program</a></article>)}</div></section>
       <section className="band"><div className="wrap section"><p className="eyebrow">Registration process</p><h2>HOW REGISTRATION <em>WORKS.</em></h2><div className="grid four steps">{[["Explore the Program","#about"],["Select Your Duration","#program"],["Complete Registration","#register"],["Receive Program Communication","#faq"]].map(([step,href],i)=><a href={href} key={step}><span>0{i+1}</span>{step}</a>)}</div></div></section>
+      <section id="perks" className="wrap section"><p className="eyebrow">Perks</p><h2>WHAT YOU <em>TAKE AWAY.</em></h2><div className="grid three">{perks.map(([icon,title,desc])=><article className="card" key={title}><span className="icon" aria-hidden="true">{icon}</span><h3>{title}</h3><p>{desc}</p></article>)}</div></section>
       <section className="wrap section certificate"><div className="certificate-art" aria-hidden="true"><span>✧</span><i/><i/><b>◈</b></div><div><p className="eyebrow">Certification</p><h2>RECOGNITION FOR<br/><em>YOUR PARTICIPATION.</em></h2><p>UDYAM-registered certification will be provided, subject to the program’s confirmed certification terms.</p></div></section>
       <section id="register" className="band"><div className="wrap section registration"><div><p className="eyebrow">Registration</p><h2>START <em>BUILDING.</em></h2><p>Choose your program duration and tell us a little about yourself. Diona Digital Labs will use your details to process your registration and contact you about the program.</p></div><Registration/></div></section>
       <section id="faq" className="wrap section faq"><p className="eyebrow">FAQ</p><h2>FREQUENTLY ASKED <em>QUESTIONS.</em></h2>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
