@@ -16,12 +16,13 @@ export async function GET(request: Request) {
   if (await adminAccess() !== "allowed") return json({ error: "Administrator access required." }, 403);
   try {
     const db = getDb();
-    const rows = await db<Registration[]>`
+    const stored = await db<Registration[]>`
       SELECT id, full_name, email, mobile, college, degree, department, study_year,
              program_duration, technical_interests, programming_languages, previous_projects,
              motivation, consent, to_json(created_at)#>>'{}' AS created_at, registration_status
       FROM public.registrations ORDER BY registrations.created_at DESC
     `;
+    const rows = stored.map(row => row.study_year === "6+" ? { ...row, study_year: "6" } : row) as Registration[];
     const url = new URL(request.url);
     if (url.searchParams.get("format") !== "csv") return json({ rows });
     const query = (url.searchParams.get("name") ?? "").trim().toLowerCase();
