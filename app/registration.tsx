@@ -1,15 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Icon } from "./icons";
 
 const WHATSAPP_GROUP = "https://chat.whatsapp.com/JN21QycPKgU1NJn3TZ1XqS?s=cl&p=a&iam=2";
+
+const DEGREES = ["Bachelors", "Masters", "Integrated Masters", "Polytechnic", "Others"];
+const INTERESTS = ["Data Science & Machine Learning", "Data Analytics & Business Intelligence", "Generative AI & Agentic AI", "Data Engineering & Cloud Computing"];
 
 const personal = [
   ["full_name", "Full Name", "text", "name"],
   ["email", "Email Address", "email", "email"],
   ["mobile", "Mobile Number", "tel", "tel"],
   ["college", "College / University Name", "text", "organization"],
-  ["degree", "Degree / Course", "text", "off"],
   ["department", "Department", "text", "off"],
 ];
 
@@ -18,6 +21,7 @@ export default function Registration() {
   const [state, setState] = useState<"idle" | "saving" | "done">("idle");
   const [error, setError] = useState("");
   const [popup, setPopup] = useState(true);
+  const [degreeType, setDegreeType] = useState("");
   const saving = useRef(false);
   const confirmation = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -30,6 +34,10 @@ export default function Registration() {
     event.preventDefault();
     if (saving.current) return;
     const fields = new FormData(event.currentTarget);
+    const interests = fields.getAll("interest") as string[];
+    if (!interests.length) { setError("Select at least one area of interest."); return; }
+    const degree = degreeType === "Others" ? String(fields.get("degree_other") ?? "").trim() : degreeType;
+    if (!degree) { setError("Enter your degree or course."); return; }
     saving.current = true;
     setState("saving");
     setError("");
@@ -37,7 +45,7 @@ export default function Registration() {
       const response = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(fields)),
+        body: JSON.stringify({ ...Object.fromEntries(fields), degree, technical_interests: interests.join(", ") }),
       });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "Registration could not be saved. Please try again.");
@@ -59,7 +67,7 @@ export default function Registration() {
         <div className="success-emoji" aria-hidden="true">🎉</div>
         <h3 id="success-title">Registration successful!</h3>
         <p>Thank you for registering with DIONA DIGITAL LABS. Join our WhatsApp group now to get program updates and connect with mentors and fellow students.</p>
-        <a className="button whatsapp" href={WHATSAPP_GROUP} target="_blank" rel="noopener noreferrer" autoFocus>💬 Join the WhatsApp group</a>
+        <a className="button whatsapp" href={WHATSAPP_GROUP} target="_blank" rel="noopener noreferrer" autoFocus><span className="btn-icon"><Icon name="chat" size={20}/>Join the WhatsApp group</span></a>
         <button type="button" className="success-close" onClick={() => setPopup(false)}>Maybe later</button>
       </div>
     </div>}
@@ -74,13 +82,15 @@ export default function Registration() {
           placeholder={name === "mobile" ? "+91 98765 43210" : undefined}
           title={name === "mobile" ? "Enter a 10-digit Indian mobile number, optionally with +91." : undefined}/>
       </label>)}
-      <label className="field">Current Year of Study *<select required name="study_year" defaultValue=""><option value="" disabled>Select year</option>{["1","2","3","4","5","6+"].map(n => <option key={n}>{n}</option>)}</select></label>
+      <label className="field">Degree / Course *<select required name="degree_choice" value={degreeType} onChange={event => setDegreeType(event.target.value)}><option value="" disabled>Select degree</option>{DEGREES.map(d => <option key={d}>{d}</option>)}</select></label>
+      {degreeType === "Others" && <label className="field">Please specify your degree / course *<input required name="degree_other" maxLength={254} placeholder="Type your degree or course"/></label>}
+      <label className="field">Current Year of Study *<select required name="study_year" defaultValue=""><option value="" disabled>Select year</option>{["1","2","3","4","5","6"].map(n => <option key={n} value={n === "6" ? "6+" : n}>{n}</option>)}</select></label>
     </div>
     <h3>Program information</h3>
     <label className="field">Program Duration *<select required name="program_duration" value={duration} onChange={event => setDuration(event.target.value)}><option value="" disabled>Select duration</option><option value="4">4 Weeks</option><option value="8">8 Weeks</option></select></label>
     <h3>Technical information</h3>
     <div className="fields">
-      <label className="field">Areas of Interest *<input name="technical_interests" required maxLength={250}/></label>
+      <fieldset className="field wide checks"><legend>Areas of Interest * (select all that apply)</legend>{INTERESTS.map(i => <label className="consent" key={i}><input type="checkbox" name="interest" value={i}/>{i}</label>)}</fieldset>
       <label className="field">Programming Languages Known *<input name="programming_languages" required maxLength={250} placeholder="Enter None if you’re new to coding"/></label>
       <label className="field wide">Previous Project Experience (optional)<textarea name="previous_projects" maxLength={1200}/></label>
       <label className="field wide">Why do you want to join this program? (optional)<textarea name="motivation" maxLength={1200}/></label>
