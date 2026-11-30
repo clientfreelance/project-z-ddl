@@ -10,10 +10,6 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Diona Digital Labs",
   },
-  icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
-  },
 };
 
 export const viewport: Viewport = { themeColor: "#09091b" };

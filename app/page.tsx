@@ -27,7 +27,7 @@ const perks = [
   ["check","Internship Completion Letter","Get a completion letter on successfully finishing your internship."],
   ["award","Project Completion Certificate","Earn a certificate recognising the project you complete."],
 ];
-function Brand() { return <a href="#home" className="brand"><span className="logo">⬡</span><span>DIONA<span className="brand-sub">DIGITAL LABS</span></span></a>; }
+function Brand() { return <a href="#home" className="brand"><img className="logo-img" src="/logo.png" alt="" width={44} height={44}/><span>DIONA<span className="brand-sub">DIGITAL LABS</span></span></a>; }
 
 export default function Home() {
   return <>
