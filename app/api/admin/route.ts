@@ -56,6 +56,21 @@ export async function PATCH(request: Request) {
   }
 }
 
+export async function DELETE(request: Request) {
+  if (await adminAccess() !== "allowed" || !hasSameOrigin(request)) {
+    return json({ error: "Administrator access required." }, 403);
+  }
+  const parsed = z.object({ id: z.string().uuid() }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return json({ error: "Choose a registration to delete." }, 400);
+  try {
+    const db = getDb();
+    const result = await db`DELETE FROM public.registrations WHERE id = ${parsed.data.id} RETURNING id`;
+    return result.length ? json({ ok: true }) : json({ error: "Registration not found." }, 404);
+  } catch {
+    return json({ error: "Could not delete the registration." }, 503);
+  }
+}
+
 function toCsv(rows: Registration[]) {
   const columns = ["id", "full_name", "email", "mobile", "college", "degree", "department", "study_year",
     "program_duration", "technical_interests", "programming_languages", "previous_projects", "motivation",
