@@ -1,22 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Registration } from "@/lib/database";
 
 const statuses = ["new", "contacted", "confirmed", "closed"] as const;
+const PAGE_SIZE = 25;
 const details = [
   ["email", "Email"], ["mobile", "Mobile"], ["college", "College"], ["degree", "Degree"],
   ["department", "Department"], ["study_year", "Year of study"], ["technical_interests", "Areas of interest"],
   ["programming_languages", "Programming languages"], ["previous_projects", "Previous projects"],
   ["motivation", "Motivation"], ["consent", "Student consent"],
 ] as const;
+const when = (value: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(value));
 
 export default function Dashboard() {
   const [rows, setRows] = useState<Registration[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [name, setName] = useState("");
+  const [query, setQuery] = useState("");
   const [duration, setDuration] = useState("");
+  const [status, setStatus] = useState("");
+  const [sort, setSort] = useState<"new" | "old" | "name">("new");
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<Registration | null>(null);
   const [busy, setBusy] = useState("");
 
   useEffect(() => {
@@ -34,18 +40,25 @@ export default function Dashboard() {
     }
     void load();
   }, []);
+  useEffect(() => {
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setSelected(null); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, []);
+  useEffect(() => setPage(1), [query, duration, status, sort]);
 
-  async function change(id: string, status: Registration["registration_status"]) {
+  async function change(id: string, next: Registration["registration_status"]) {
     setBusy(id);
     setError("");
     try {
       const response = await fetch("/api/admin", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, status }),
+        body: JSON.stringify({ id, status: next }),
       });
       if (!response.ok) throw new Error((await response.json() as { error?: string }).error || "Could not update the registration.");
-      setRows(current => current.map(row => row.id === id ? { ...row, registration_status: status } : row));
+      setRows(list => list.map(row => row.id === id ? { ...row, registration_status: next } : row));
+      setSelected(open => open && open.id === id ? { ...open, registration_status: next } : open);
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "Could not update the registration.");
     } finally {
@@ -53,24 +66,57 @@ export default function Dashboard() {
     }
   }
 
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = rows.filter(row => (!q || [row.full_name, row.email, row.mobile, row.college].some(value => String(value ?? "").toLowerCase().includes(q)))
+      && (!duration || row.program_duration === duration) && (!status || row.registration_status === status));
+    return list.sort((a, b) => sort === "name" ? a.full_name.localeCompare(b.full_name)
+      : sort === "old" ? a.created_at.localeCompare(b.created_at) : b.created_at.localeCompare(a.created_at));
+  }, [rows, query, duration, status, sort]);
+
   if (loading) return <p role="status">Loading registrations…</p>;
-  const filtered = rows.filter(row => row.full_name.toLowerCase().includes(name.trim().toLowerCase()) && (!duration || row.program_duration === duration));
-  const exportQuery = new URLSearchParams({ format: "csv", name, duration });
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const visible = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const exportQuery = new URLSearchParams({ format: "csv", name: query, duration, status });
+  const count = (key: string) => rows.filter(row => row.registration_status === key).length;
+
   return <>
-    <div className="stats">{[["Total registrations", rows.length], ["4-week registrations", rows.filter(row => row.program_duration === "4").length], ["8-week registrations", rows.filter(row => row.program_duration === "8").length]].map(([label,value])=><div className="card" key={label}><strong>{value}</strong>{label}</div>)}</div>
-    <div className="grid two">
-      <label>Search by student name<input type="search" value={name} onChange={event => setName(event.target.value)}/></label>
-      <label>Program duration<select value={duration} onChange={event => setDuration(event.target.value)}><option value="">All durations</option><option value="4">4 weeks</option><option value="8">8 weeks</option></select></label>
+    <div className="stats">{[["Total", rows.length], ["4-week", rows.filter(row => row.program_duration === "4").length], ["8-week", rows.filter(row => row.program_duration === "8").length], ["New, not contacted", count("new")]].map(([label, value]) => <div className="card" key={label}><strong>{value}</strong>{label}</div>)}</div>
+
+    <div className="adm-tools">
+      <label className="adm-search">Search<input type="search" placeholder="Name, email, mobile or college" value={query} onChange={event => setQuery(event.target.value)}/></label>
+      <label>Program<select value={duration} onChange={event => setDuration(event.target.value)}><option value="">All</option><option value="4">4 weeks</option><option value="8">8 weeks</option></select></label>
+      <label>Status<select value={status} onChange={event => setStatus(event.target.value)}><option value="">All</option>{statuses.map(item => <option key={item}>{item}</option>)}</select></label>
+      <label>Sort<select value={sort} onChange={event => setSort(event.target.value as typeof sort)}><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Name A to Z</option></select></label>
+      <a className="button secondary small" href={`/api/admin?${exportQuery}`} download>Export CSV</a>
     </div>
-    <a className="button secondary" href={`/api/admin?${exportQuery}`} download>Export CSV</a>
-    <h2 style={{fontSize:"1.5rem",marginBlock:"1.4rem"}}>Recent registrations</h2>
+    <p className="adm-count" role="status">Showing {filtered.length} of {rows.length} registrations</p>
     {error && <p className="error" role="alert">{error}</p>}
-    {!filtered.length && !error && <p>No matching registrations.</p>}
-    {filtered.map(row=><article className="card detail" key={row.id}>
-      <h3>{row.full_name}</h3>
-      <p>{row.program_duration} weeks · <time dateTime={row.created_at}>{new Intl.DateTimeFormat("en-IN", { dateStyle:"medium", timeStyle:"short", timeZone:"Asia/Kolkata" }).format(new Date(row.created_at))} IST</time></p>
-      <details><summary>Student details</summary><dl>{details.map(([key,label])=><div key={key}><dt>{label}</dt><dd>{key === "consent" ? (row.consent ? "Given" : "Missing") : row[key] || "—"}</dd></div>)}</dl></details>
-      <label className="field">Registration status<select disabled={!!busy} value={row.registration_status} onChange={event => void change(row.id, event.target.value as Registration["registration_status"])}>{statuses.map(status=><option key={status}>{status}</option>)}</select></label>
-    </article>)}
+    {!filtered.length && !error ? <p>No matching registrations.</p> :
+    <div className="adm-table-wrap"><table className="adm-table">
+      <thead><tr><th>#</th><th>Student</th><th>Mobile</th><th>College</th><th>Degree · Year</th><th>Program</th><th>Registered</th><th>Status</th></tr></thead>
+      <tbody>{visible.map((row, i) => <tr key={row.id}>
+        <td>{(current - 1) * PAGE_SIZE + i + 1}</td>
+        <td><button type="button" className="adm-name" onClick={() => setSelected(row)}>{row.full_name}</button><span className="adm-sub">{row.email}</span></td>
+        <td>{row.mobile}</td>
+        <td>{row.college}</td>
+        <td>{row.degree} · Yr {row.study_year}</td>
+        <td><span className="adm-pill">{row.program_duration} wk</span></td>
+        <td>{when(row.created_at)}</td>
+        <td><select className={`adm-status s-${row.registration_status}`} aria-label={`Status for ${row.full_name}`} disabled={!!busy} value={row.registration_status} onChange={event => void change(row.id, event.target.value as Registration["registration_status"])}>{statuses.map(item => <option key={item}>{item}</option>)}</select></td>
+      </tr>)}</tbody>
+    </table></div>}
+    {pages > 1 && <nav className="adm-pager" aria-label="Pages"><button type="button" className="button secondary small" disabled={current === 1} onClick={() => setPage(current - 1)}>Previous</button><span>Page {current} of {pages}</span><button type="button" className="button secondary small" disabled={current === pages} onClick={() => setPage(current + 1)}>Next</button></nav>}
+
+    {selected && <div className="adm-overlay" onClick={() => setSelected(null)}>
+      <aside className="adm-drawer" role="dialog" aria-modal="true" aria-label={`${selected.full_name} details`} onClick={event => event.stopPropagation()}>
+        <button type="button" className="adm-close" aria-label="Close details" onClick={() => setSelected(null)}>×</button>
+        <h2>{selected.full_name}</h2>
+        <p>{selected.program_duration}-week program · registered {when(selected.created_at)} IST</p>
+        <label className="field">Registration status<select disabled={!!busy} value={selected.registration_status} onChange={event => void change(selected.id, event.target.value as Registration["registration_status"])}>{statuses.map(item => <option key={item}>{item}</option>)}</select></label>
+        <dl>{details.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{key === "consent" ? (selected.consent ? "Given" : "Missing") : selected[key] || "—"}</dd></div>)}</dl>
+      </aside>
+    </div>}
   </>;
 }

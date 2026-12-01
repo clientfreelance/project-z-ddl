@@ -27,7 +27,9 @@ export async function GET(request: Request) {
     if (url.searchParams.get("format") !== "csv") return json({ rows });
     const query = (url.searchParams.get("name") ?? "").trim().toLowerCase();
     const duration = url.searchParams.get("duration");
-    const filtered = rows.filter(row => row.full_name.toLowerCase().includes(query) && (!duration || row.program_duration === duration));
+    const status = url.searchParams.get("status");
+    const filtered = rows.filter(row => [row.full_name, row.email, row.mobile, row.college].some(value => String(value ?? "").toLowerCase().includes(query))
+      && (!duration || row.program_duration === duration) && (!status || row.registration_status === status));
     return new Response(toCsv(filtered), {
       headers: { ...headers, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="diona-registrations.csv"' },
     });
