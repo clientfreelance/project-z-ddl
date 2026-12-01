@@ -60,14 +60,14 @@ export async function DELETE(request: Request) {
   if (await adminAccess() !== "allowed" || !hasSameOrigin(request)) {
     return json({ error: "Administrator access required." }, 403);
   }
-  const parsed = z.object({ id: z.string().uuid() }).safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return json({ error: "Choose a registration to delete." }, 400);
+  const parsed = z.object({ ids: z.array(z.string().uuid()).min(1).max(500) }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return json({ error: "Choose at least one registration to delete." }, 400);
   try {
     const db = getDb();
-    const result = await db`DELETE FROM public.registrations WHERE id = ${parsed.data.id} RETURNING id`;
-    return result.length ? json({ ok: true }) : json({ error: "Registration not found." }, 404);
+    const result = await db`DELETE FROM public.registrations WHERE id IN ${db(parsed.data.ids)} RETURNING id`;
+    return result.length ? json({ ok: true, deleted: result.length }) : json({ error: "Registration not found." }, 404);
   } catch {
-    return json({ error: "Could not delete the registration." }, 503);
+    return json({ error: "Could not delete the registrations." }, 503);
   }
 }
 

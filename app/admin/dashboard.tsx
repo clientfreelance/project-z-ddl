@@ -24,6 +24,7 @@ export default function Dashboard() {
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Registration | null>(null);
   const [busy, setBusy] = useState("");
+  const [checked, setChecked] = useState<string[]>([]);
 
   useEffect(() => {
     async function load() {
@@ -45,7 +46,7 @@ export default function Dashboard() {
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, []);
-  useEffect(() => setPage(1), [query, duration, status, sort]);
+  useEffect(() => { setPage(1); setChecked([]); }, [query, duration, status, sort]);
 
   async function change(id: string, next: Registration["registration_status"]) {
     setBusy(id);
@@ -66,21 +67,25 @@ export default function Dashboard() {
     }
   }
 
-  async function remove(row: Registration) {
-    if (!window.confirm(`Permanently delete the registration of ${row.full_name} (${row.email})? This cannot be undone.`)) return;
-    setBusy(row.id);
+  async function remove(targets: Registration[]) {
+    if (!targets.length) return;
+    const label = targets.length === 1 ? `the registration of ${targets[0].full_name} (${targets[0].email})` : `${targets.length} registrations`;
+    if (!window.confirm(`Permanently delete ${label}? This cannot be undone.`)) return;
+    setBusy("delete");
     setError("");
     try {
       const response = await fetch("/api/admin", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: row.id }),
+        body: JSON.stringify({ ids: targets.map(row => row.id) }),
       });
-      if (!response.ok) throw new Error((await response.json() as { error?: string }).error || "Could not delete the registration.");
-      setRows(list => list.filter(item => item.id !== row.id));
-      setSelected(open => open && open.id === row.id ? null : open);
+      if (!response.ok) throw new Error((await response.json() as { error?: string }).error || "Could not delete the registrations.");
+      const gone = new Set(targets.map(row => row.id));
+      setRows(list => list.filter(item => !gone.has(item.id)));
+      setChecked(list => list.filter(id => !gone.has(id)));
+      setSelected(open => open && gone.has(open.id) ? null : open);
     } catch (problem) {
-      setError(problem instanceof Error ? problem.message : "Could not delete the registration.");
+      setError(problem instanceof Error ? problem.message : "Could not delete the registrations.");
     } finally {
       setBusy("");
     }
@@ -98,6 +103,10 @@ export default function Dashboard() {
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const visible = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const pageIds = visible.map(row => row.id);
+  const allOnPage = pageIds.length > 0 && pageIds.every(id => checked.includes(id));
+  const toggle = (id: string) => setChecked(list => list.includes(id) ? list.filter(item => item !== id) : [...list, id]);
+  const chosen = rows.filter(row => checked.includes(row.id));
   const exportQuery = new URLSearchParams({ format: "csv", name: query, duration, status });
   const count = (key: string) => rows.filter(row => row.registration_status === key).length;
 
@@ -113,10 +122,15 @@ export default function Dashboard() {
     </div>
     <p className="adm-count" role="status">Showing {filtered.length} of {rows.length} registrations</p>
     {error && <p className="error" role="alert">{error}</p>}
+    {checked.length > 0 && <div className="adm-bulk" role="status"><strong>{checked.length} selected</strong>
+      {checked.length < filtered.length && <button type="button" className="adm-link" onClick={() => setChecked(filtered.map(row => row.id))}>Select all {filtered.length} matching</button>}
+      <button type="button" className="adm-link" onClick={() => setChecked([])}>Clear</button>
+      <button type="button" className="adm-del" disabled={!!busy} onClick={() => void remove(chosen)}>Delete selected</button></div>}
     {!filtered.length && !error ? <p>No matching registrations.</p> :
     <div className="adm-table-wrap"><table className="adm-table">
-      <thead><tr><th>#</th><th>Student</th><th>Mobile</th><th>College</th><th>Degree · Year</th><th>Program</th><th>Registered</th><th>Status</th><th><span className="sr-only">Delete</span></th></tr></thead>
-      <tbody>{visible.map((row, i) => <tr key={row.id}>
+      <thead><tr><th><input type="checkbox" aria-label="Select all on this page" checked={allOnPage} onChange={() => setChecked(list => allOnPage ? list.filter(id => !pageIds.includes(id)) : Array.from(new Set([...list, ...pageIds])))}/></th><th>#</th><th>Student</th><th>Mobile</th><th>College</th><th>Degree · Year</th><th>Program</th><th>Registered</th><th>Status</th><th><span className="sr-only">Delete</span></th></tr></thead>
+      <tbody>{visible.map((row, i) => <tr key={row.id} className={checked.includes(row.id) ? "adm-picked" : undefined}>
+        <td><input type="checkbox" aria-label={`Select ${row.full_name}`} checked={checked.includes(row.id)} onChange={() => toggle(row.id)}/></td>
         <td>{(current - 1) * PAGE_SIZE + i + 1}</td>
         <td><button type="button" className="adm-name" onClick={() => setSelected(row)}>{row.full_name}</button><span className="adm-sub">{row.email}</span></td>
         <td>{row.mobile}</td>
@@ -125,7 +139,7 @@ export default function Dashboard() {
         <td><span className="adm-pill">{row.program_duration} wk</span></td>
         <td>{when(row.created_at)}</td>
         <td><select className={`adm-status s-${row.registration_status}`} aria-label={`Status for ${row.full_name}`} disabled={!!busy} value={row.registration_status} onChange={event => void change(row.id, event.target.value as Registration["registration_status"])}>{statuses.map(item => <option key={item}>{item}</option>)}</select></td>
-        <td><button type="button" className="adm-del" aria-label={`Delete ${row.full_name}`} title="Delete registration" disabled={!!busy} onClick={() => void remove(row)}>Delete</button></td>
+        <td><button type="button" className="adm-del" aria-label={`Delete ${row.full_name}`} title="Delete registration" disabled={!!busy} onClick={() => void remove([row])}>Delete</button></td>
       </tr>)}</tbody>
     </table></div>}
     {pages > 1 && <nav className="adm-pager" aria-label="Pages"><button type="button" className="button secondary small" disabled={current === 1} onClick={() => setPage(current - 1)}>Previous</button><span>Page {current} of {pages}</span><button type="button" className="button secondary small" disabled={current === pages} onClick={() => setPage(current + 1)}>Next</button></nav>}
@@ -136,7 +150,7 @@ export default function Dashboard() {
         <h2>{selected.full_name}</h2>
         <p>{selected.program_duration}-week program · registered {when(selected.created_at)} IST</p>
         <label className="field">Registration status<select disabled={!!busy} value={selected.registration_status} onChange={event => void change(selected.id, event.target.value as Registration["registration_status"])}>{statuses.map(item => <option key={item}>{item}</option>)}</select></label>
-        <button type="button" className="adm-del adm-del-wide" disabled={!!busy} onClick={() => void remove(selected)}>Delete this registration</button>
+        <button type="button" className="adm-del adm-del-wide" disabled={!!busy} onClick={() => void remove([selected])}>Delete this registration</button>
         <dl>{details.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{key === "consent" ? (selected.consent ? "Given" : "Missing") : selected[key] || "—"}</dd></div>)}</dl>
       </aside>
     </div>}
