@@ -1,9 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Icon } from "./icons";
-
-const WHATSAPP_GROUP = "https://chat.whatsapp.com/JN21QycPKgU1NJn3TZ1XqS?s=cl&p=a&iam=2";
 
 const DEGREES = ["Bachelors", "Masters", "Integrated Masters", "Polytechnic", "Others"];
 const INTERESTS = ["Data Science & Machine Learning", "Data Analytics & Business Intelligence", "Generative AI & Agentic AI", "Data Engineering & Cloud Computing"];
@@ -59,16 +56,14 @@ export default function Registration() {
   }
 
   if (state === "done") return <>
-    <div className="card"><h3 tabIndex={-1} ref={confirmation}>You're one step closer to building something meaningful!</h3><p>Thank you for registering with DIONA DIGITAL LABS. Our team will contact you with further program details.</p>
-      <a className="button whatsapp" href={WHATSAPP_GROUP} target="_blank" rel="noopener noreferrer">Join the WhatsApp group</a></div>
+    <div className="card"><h3 tabIndex={-1} ref={confirmation}>You're one step closer to building something meaningful!</h3><p>Thank you for registering with DIONA DIGITAL LABS. Our team will contact you with further program details.</p></div>
     {popup && <div className="success-overlay" role="dialog" aria-modal="true" aria-labelledby="success-title" onClick={() => setPopup(false)}>
       <div className="success-modal" onClick={event => event.stopPropagation()}>
         <div className="confetti" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ "--i": i } as React.CSSProperties}/>)}</div>
         <div className="success-emoji" aria-hidden="true"><svg className="success-check" viewBox="0 0 80 80" width="96" height="96" fill="none"><circle className="sc-ring" cx="40" cy="40" r="34" stroke="#873bff" strokeWidth="5"/><circle cx="40" cy="40" r="34" fill="#873bff" fillOpacity=".22"/><path className="sc-tick" d="M24 41l12 12 21-25" stroke="#e1c2ff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
         <h3 id="success-title">Registration successful!</h3>
-        <p>Thank you for registering with DIONA DIGITAL LABS. Join our WhatsApp group now to get program updates and connect with mentors and fellow students.</p>
-        <a className="button whatsapp" href={WHATSAPP_GROUP} target="_blank" rel="noopener noreferrer" autoFocus><span className="btn-icon"><Icon name="chat" size={20}/>Join the WhatsApp group</span></a>
-        <button type="button" className="success-close" onClick={() => setPopup(false)}>Maybe later</button>
+        <p>Thank you for registering with DIONA DIGITAL LABS. Our team will contact you with further program details.</p>
+        <button type="button" className="button" autoFocus onClick={() => setPopup(false)}>Done</button>
       </div>
     </div>}
   </>;
